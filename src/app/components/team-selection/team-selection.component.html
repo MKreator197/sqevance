@@ -1,0 +1,99 @@
+<div class="team-selection-container">
+  <div class="header">
+    <button class="btn-back" (click)="goBack()">← Back to Lobby</button>
+    <h1>🏆 Team Selection</h1>
+    <div class="team-mode-switch" *ngIf="isHost">
+      <button class="btn-switch" (click)="switchTeamMode()">
+        Switch to {{ teamMode === '2teams' ? '3 Teams' : '2 Teams' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="teams-container">
+    <div 
+      class="team-column" 
+      *ngFor="let team of teams"
+      [style.border-color]="team.color"
+    >
+      <div class="team-header" [style.background-color]="team.color">
+        <h2>{{ team.name }}</h2>
+        <span class="player-count">{{ team.players.length }} players</span>
+      </div>
+
+      <div class="team-players">
+        <div 
+          class="player-item" 
+          *ngFor="let player of team.players"
+          [class.draggable]="isHost"
+        >
+          <div class="player-avatar" [style.background-color]="player.avatarColor">
+            {{ player.name.charAt(0).toUpperCase() }}
+          </div>
+          <div class="player-name">{{ player.name }}</div>
+          
+          <div class="move-buttons" *ngIf="isHost">
+            <button 
+              class="btn-move" 
+              *ngFor="let otherTeam of teams"
+              [disabled]="otherTeam.id === team.id"
+              (click)="movePlayerToTeam(player, otherTeam.id)"
+              [style.background-color]="otherTeam.color"
+            >
+              →
+            </button>
+          </div>
+        </div>
+
+        <div class="empty-slot" *ngIf="team.players.length === 0">
+          <span class="empty-icon">👥</span>
+          <p>No players assigned</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <div class="balance-indicator" [class.balanced]="isTeamBalanced()">
+      <span class="indicator-icon">{{ isTeamBalanced() ? '✅' : '⚠️' }}</span>
+      <span>{{ isTeamBalanced() ? 'Teams are balanced!' : 'Teams need balancing' }}</span>
+    </div>
+
+    <div class="instructions" *ngIf="isHost">
+      <h3>💡 Instructions:</h3>
+      <ul>
+        <li>Click arrows (→) to move players between teams</li>
+        <li>Teams must be balanced (max 1 player difference)</li>
+        <li>All teams must have at least one player</li>
+        <li>Switch between 2 or 3 team modes as needed</li>
+      </ul>
+    </div>
+
+    <div class="instructions" *ngIf="!isHost">
+      <p class="waiting-message">⏳ Waiting for host to finalize teams...</p>
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <button 
+      class="btn-start" 
+      *ngIf="isHost"
+      (click)="startGame()"
+      [disabled]="!isTeamBalanced()"
+    >
+      🚀 Start Game
+    </button>
+  </div>
+
+  <div class="team-summary">
+    <h3>Team Distribution:</h3>
+    <div class="summary-grid">
+      <div class="summary-item" *ngFor="let team of teams">
+        <div class="summary-color" [style.background-color]="team.color"></div>
+        <div class="summary-info">
+          <strong>{{ team.name }}</strong>
+          <span>{{ team.players.length }} players</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

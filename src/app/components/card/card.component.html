@@ -1,0 +1,48 @@
+<div 
+  class="playing-card" 
+  [class.small]="size === 'small'"
+  [class.medium]="size === 'medium'"
+  [class.large]="size === 'large'"
+  [class.selected]="selected"
+  [class.red]="isRed"
+  [class.face-card]="isFaceCard"
+  [class.ace-card]="isAce"
+  [style.background-image]="getCardBackground()"
+>
+  <div class="card-content">
+    <!-- Top Left Corner -->
+    <div class="card-corner top-left">
+      <div class="corner-value">{{ displayValue }}</div>
+      <div class="corner-suit" [style.color]="suitColor">{{ getSuitSymbol() }}</div>
+    </div>
+
+    <!-- Card Center -->
+    <div class="card-center">
+      <ng-container *ngIf="!isFaceCard && !isAce">
+        <div class="center-suit" [style.color]="suitColor">
+          <ng-container *ngFor="let i of getSuitCount()">
+            {{ getSuitSymbol() }}
+          </ng-container>
+        </div>
+      </ng-container>
+      
+      <!-- Face Card or Ace -->
+      <div *ngIf="isFaceCard || isAce" class="face-card-content">
+        <div class="face-card-value" [style.color]="suitColor">
+          {{ displayValue }}
+        </div>
+        <div class="face-card-suit" [style.color]="suitColor">
+          {{ getSuitSymbol() }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right Corner (rotated) -->
+    <div class="card-corner bottom-right">
+      <div class="corner-value">{{ displayValue }}</div>
+      <div class="corner-suit" [style.color]="suitColor">{{ getSuitSymbol() }}</div>
+    </div>
+  </div>
+
+  <div class="card-shine"></div>
+</div>

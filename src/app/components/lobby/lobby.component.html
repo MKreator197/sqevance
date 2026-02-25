@@ -1,0 +1,173 @@
+<div class="lobby-container">
+  <div class="lobby-header">
+    <div class="room-info">
+      <h1>🎮 Game Lobby</h1>
+      <div class="room-code-section">
+        <span class="room-label">Room Code:</span>
+        <div class="room-code">{{ roomCode }}</div>
+        <button class="btn-copy" (click)="copyRoomCode()">📋 Copy</button>
+      </div>
+    </div>
+    <button class="btn-leave" (click)="leaveLobby()">❌ Leave</button>
+  </div>
+
+  <div class="lobby-content">
+    <!-- Game Mode Toggle -->
+    <div class="game-mode-toggle" *ngIf="isHost">
+      <label class="switch">
+        <input type="checkbox" [(ngModel)]="isSinglePlayer" (change)="toggleSinglePlayerMode()">
+        <span class="slider round"></span>
+      </label>
+      <span class="game-mode-label">
+        {{ isSinglePlayer ? 'Single Player Mode' : 'Multiplayer Mode' }}
+      </span>
+    </div>
+
+    <!-- Bot Manager for Single Player -->
+    <div class="bot-manager-container" *ngIf="isSinglePlayer && isHost">
+      <app-bot-manager 
+        [bots]="(botService.bots$ | async) || []"
+        (addBot)="onAddBot($event)"
+        (removeBot)="onRemoveBot($event)"
+      ></app-bot-manager>
+    </div>
+
+    <!-- Players List -->
+    <div class="players-section">
+      <div class="section-header">
+        <h2>Players ({{ players.length }}{{ isSinglePlayer ? ' + ' + (botService.getBots().length || 0) + ' bots' : '' }}/10)</h2>
+        <button 
+          class="btn-add-bot" 
+          *ngIf="isHost && !isSinglePlayer && players.length < 10"
+          (click)="addBot()"
+        >
+          🤖 Add Bot
+        </button>
+      </div>
+      
+      <div class="players-grid">
+        <div 
+          class="player-card" 
+          *ngFor="let player of players"
+          [class.ready]="player.isReady"
+          [class.host]="player.isHost"
+        >
+          <div class="player-avatar" [style.background-color]="player.avatarColor">
+            {{ player.name.charAt(0).toUpperCase() }}
+          </div>
+          <div class="player-info">
+            <div class="player-name">
+              {{ player.name }}
+              <span class="host-badge" *ngIf="player.isHost">👑 Host</span>
+            </div>
+            <div class="player-status" [class.ready]="player.isReady">
+              {{ player.isReady ? '✅ Ready' : '⏳ Not Ready' }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty slots -->
+        <div 
+          class="player-card empty" 
+          *ngFor="let slot of [].constructor(Math.max(0, 4 - players.length))"
+        >
+          <div class="empty-slot">
+            <span class="empty-icon">👤</span>
+            <span class="empty-text">Waiting...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Settings -->
+    <div class="settings-section" *ngIf="isHost">
+      <h2>⚙️ Game Settings</h2>
+      
+      <div class="setting-item">
+        <label>Sequences to Win:</label>
+        <select class="select-input">
+          <option value="1">1 Sequence</option>
+          <option value="2" selected>2 Sequences</option>
+          <option value="3">3 Sequences</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <label>Team Mode:</label>
+        <select class="select-input">
+          <option value="auto" selected>Auto (based on player count)</option>
+          <option value="2teams">2 Teams</option>
+          <option value="3teams">3 Teams</option>
+          <option value="individual">Individual (No teams)</option>
+        </select>
+      </div>
+
+      <div class="info-box">
+        <strong>💡 Team Assignment:</strong>
+        <ul>
+          <li>2-3 players: Individual play</li>
+          <li>4 players: 2 teams of 2</li>
+          <li>6 players: 2 teams of 3 or 3 teams of 2</li>
+          <li>8-10 players: 2 teams</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Ready Section -->
+    <div class="ready-section">
+      <div class="ready-info">
+        <p>{{ getReadyPlayersCount() }} / {{ players.length }} players ready</p>
+      </div>
+      
+      <button 
+        class="btn-ready" 
+        *ngIf="!isHost"
+        (click)="toggleReady()"
+        [class.ready]="isReady"
+      >
+        {{ isReady ? '✅ Ready!' : '⏳ Click When Ready' }}
+      </button>
+
+      <button 
+        class="btn-start" 
+        *ngIf="isHost"
+        (click)="startGame()"
+        [disabled]="!canStartGame()"
+      >
+        🚀 Start Game
+      </button>
+
+      <p class="help-text" *ngIf="isHost && !canStartGame()">
+        <span *ngIf="isSinglePlayer">
+          {{ botService.getBots().length === 0 ? 'Add at least 1 bot to start' : 'Maximum 3 bots allowed' }}
+        </span>
+        <span *ngIf="!isSinglePlayer">
+          Need at least 2 players to start
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <h3>📖 How to Play:</h3>
+    <div class="instructions-grid">
+      <div class="instruction-item">
+        <span class="instruction-icon">🎯</span>
+        <p>Create <strong>2 sequences</strong> of 5 cards in a row to win</p>
+      </div>
+      <div class="instruction-item">
+        <span class="instruction-icon">👁️</span>
+        <p><strong>One-eyed Jacks</strong> (J♠, J♥) remove opponent chips</p>
+      </div>
+      <div class="instruction-item">
+        <span class="instruction-icon">👀</span>
+        <p><strong>Two-eyed Jacks</strong> (J♣, J♦) place chip anywhere</p>
+      </div>
+      <div class="instruction-item">
+        <span class="instruction-icon">⭐</span>
+        <p>Corner spaces are <strong>free</strong> for everyone</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,204 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;700&display=swap');
+
+/* Base card styles */
+.playing-card {
+  --card-width: 80px;
+  --card-height: 120px;
+  --corner-size: 20px;
+  --suit-size: 24px;
+  --value-size: 16px;
+  
+  position: relative;
+  width: var(--card-width);
+  height: var(--card-height);
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  font-family: 'Playfair Display', serif;
+  user-select: none;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  background-image: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Card sizes */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
+  z-index: 2;
+  border-radius: 8px;
+}
+
+.playing-card.red {
+  color: #e74c3c;
+}
+
+.playing-card:not(.red) {
+  color: #2c3e50;
+}
+
+.playing-card.small {
+  width: 50px;
+  height: 70px;
+}
+
+.playing-card.medium {
+  width: 70px;
+  height: 100px;
+}
+
+.playing-card.large {
+  width: 90px;
+  height: 130px;
+}
+
+.playing-card:hover {
+  transform: translateY(-8px) scale(1.05);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.playing-card.selected {
+  transform: translateY(-12px) scale(1.1);
+  box-shadow: 0 0 0 3px #4ECDC4, 0 12px 24px rgba(78, 205, 196, 0.4);
+}
+
+.card-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+}
+
+.card-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+}
+
+.top-left {
+  top: 4px;
+  left: 4px;
+}
+
+.bottom-right {
+  bottom: 4px;
+  right: 4px;
+  transform: rotate(180deg);
+}
+
+.corner-value {
+  font-size: 0.9em;
+  line-height: 1;
+  color: inherit;
+}
+
+.corner-suit {
+  font-size: 0.8em;
+  line-height: 1;
+  margin-top: 1px;
+}
+
+.card-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.center-suit {
+  font-size: 2.5em;
+  line-height: 1;
+}
+
+.center-value {
+  font-size: 1.5em;
+  font-weight: 800;
+  margin-top: 4px;
+  color: inherit;
+}
+
+.playing-card.small .center-suit {
+  font-size: 1.8em;
+}
+
+.playing-card.small .center-value {
+  font-size: 1em;
+}
+
+.playing-card.small .corner-value {
+  font-size: 0.7em;
+}
+
+.playing-card.small .corner-suit {
+  font-size: 0.6em;
+}
+
+.playing-card.large .center-suit {
+  font-size: 3em;
+}
+
+.playing-card.large .center-value {
+  font-size: 1.8em;
+}
+
+.playing-card.red .card-corner,
+.playing-card.red .center-value {
+  color: #e74c3c;
+}
+
+.card-shine {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 70%
+  );
+  transform: rotate(45deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.playing-card:hover .card-shine {
+  opacity: 1;
+  animation: shine 0.6s;
+}
+
+@keyframes shine {
+  0% {
+    transform: rotate(45deg) translate(-100%, -100%);
+  }
+  100% {
+    transform: rotate(45deg) translate(100%, 100%);
+  }
+}
+
+/* Special styling for Jacks */
+.playing-card[data-jack="true"] {
+  background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+}
+
+.playing-card[data-one-eyed="true"] {
+  border: 2px solid #e74c3c;
+}
+
+.playing-card[data-two-eyed="true"] {
+  border: 2px solid #3498db;
+}

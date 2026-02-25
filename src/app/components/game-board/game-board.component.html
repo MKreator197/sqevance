@@ -1,0 +1,141 @@
+<div class="game-container" *ngIf="gameState">
+  <!-- Header -->
+  <div class="game-header">
+    <div class="room-info">
+      <span class="room-code">Room: {{ gameState.config.roomCode }}</span>
+    </div>
+    
+    <div class="current-turn" [class.your-turn]="isCurrentPlayerTurn()">
+      <span class="turn-icon">{{ isCurrentPlayerTurn() ? '👉' : '⏳' }}</span>
+      <span class="turn-text">
+        {{ isCurrentPlayerTurn() ? 'Your Turn!' : currentPlayer?.name + "'s Turn" }}
+      </span>
+    </div>
+
+    <button class="btn-quit" (click)="quitGame()">❌ Quit</button>
+  </div>
+
+  <!-- Score Board -->
+  <app-score-board 
+    [teams]="gameState.teams"
+    [sequencesToWin]="gameState.config.sequencesToWin"
+  ></app-score-board>
+
+  <!-- Main Game Area -->
+  <div class="game-content">
+    <!-- Board -->
+    <div class="board-container">
+      <div class="game-board">
+        <div 
+          *ngFor="let cell of gameState.board" 
+          [class]="getCellClass(cell)"
+          (click)="onCellClick(cell)"
+        >
+          <!-- Corner cells -->
+          <div class="corner-marker" *ngIf="cell.isCorner">
+            <span class="corner-icon">⭐</span>
+          </div>
+
+          <!-- Regular cells -->
+          <div class="cell-card" *ngIf="!cell.isCorner">
+            <span 
+              class="card-text" 
+              [class.red-card]="getCardColor(cell.card) === 'red'"
+              [class.black-card]="getCardColor(cell.card) === 'black'"
+            >
+              {{ cell.card }}
+            </span>
+          </div>
+
+          <!-- Chip overlay -->
+          <div 
+            class="chip" 
+            *ngIf="cell.chipColor"
+            [style.background-color]="getChipColor(cell)"
+          >
+            <div class="chip-shine"></div>
+            <div class="chip-lock" *ngIf="cell.isLocked">🔒</div>
+          </div>
+
+          <!-- Playable indicator -->
+          <div class="playable-indicator" *ngIf="selectedCard && gameService.canPlayCard(cell, selectedCard)">
+            <span class="indicator-pulse">●</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player Info Sidebar -->
+    <div class="sidebar">
+      <!-- Other Players -->
+      <div class="other-players">
+        <h3>Players</h3>
+        <div class="player-list">
+          <div 
+            class="player-item" 
+            *ngFor="let player of gameState.players"
+            [class.active]="player.id === currentPlayer?.id"
+          >
+            <div class="player-avatar" [style.background-color]="player.avatarColor">
+              {{ player.name.charAt(0).toUpperCase() }}
+            </div>
+            <div class="player-details">
+              <div class="player-name">{{ player.name }}</div>
+              <div class="player-cards">{{ player.hand.length }} cards</div>
+            </div>
+            <div class="turn-indicator" *ngIf="player.id === currentPlayer?.id">
+              <span class="indicator-dot"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Info -->
+      <div class="game-info-box">
+        <h3>📖 Quick Guide</h3>
+        <div class="info-item">
+          <span class="info-icon">👁️</span>
+          <span class="info-text"><strong>One-eyed J</strong> (J♠, J♥): Remove chip</span>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">👀</span>
+          <span class="info-text"><strong>Two-eyed J</strong> (J♣, J♦): Place anywhere</span>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">⭐</span>
+          <span class="info-text"><strong>Corners</strong>: Free for all</span>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🔒</span>
+          <span class="info-text"><strong>Locked</strong>: Part of sequence</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Hand -->
+  <app-player-hand
+    [hand]="getCurrentPlayerHand()"
+    [selectedCard]="selectedCard"
+    [isYourTurn]="isCurrentPlayerTurn()"
+    (cardSelected)="onCardSelect($event)"
+  ></app-player-hand>
+
+  <!-- Winner Modal -->
+  <div class="winner-modal" *ngIf="gameState.winner">
+    <div class="winner-content">
+      <div class="winner-trophy">🏆</div>
+      <h1 class="winner-title">{{ gameState.winner.name }} Wins!</h1>
+      <p class="winner-subtitle">Completed {{ gameState.winner.sequenceCount }} sequences!</p>
+      <div class="winner-buttons">
+        <button class="btn-play-again" (click)="initializeGame()">🔄 Play Again</button>
+        <button class="btn-home" (click)="quitGame()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-screen" *ngIf="!gameState">
+  <div class="loading-spinner"></div>
+  <p>Loading game...</p>
+</div>

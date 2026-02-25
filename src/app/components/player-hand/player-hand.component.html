@@ -1,0 +1,49 @@
+<div class="player-hand-container" [class.disabled]="!isYourTurn">
+  <div class="hand-header">
+    <h3>🃏 Your Hand</h3>
+    <span class="card-count">{{ hand.length }} cards</span>
+    <span class="turn-status" [class.active]="isYourTurn">
+      {{ isYourTurn ? '✅ Your Turn' : '⏳ Wait...' }}
+    </span>
+  </div>
+
+  <div class="cards-container">
+    <div 
+      class="card-wrapper" 
+      *ngFor="let card of hand"
+      (click)="onCardClick(card)"
+      [class.selected]="isCardSelected(card)"
+      [class.special]="card.isOneEyedJack || card.isTwoEyedJack"
+      [attr.title]="getCardDescription(card)"
+    >
+      <app-card 
+        [card]="card" 
+        [selected]="isCardSelected(card)"
+        size="large"
+      ></app-card>
+      
+      <!-- Special card indicators -->
+      <div class="special-badge one-eyed" *ngIf="card.isOneEyedJack">
+        👁️ Remove
+      </div>
+      <div class="special-badge two-eyed" *ngIf="card.isTwoEyedJack">
+        👀 Wild
+      </div>
+    </div>
+
+    <!-- Empty hand message -->
+    <div class="empty-hand" *ngIf="hand.length === 0">
+      <span class="empty-icon">🎴</span>
+      <p>No cards remaining</p>
+    </div>
+  </div>
+
+  <!-- Selected card info -->
+  <div class="selected-info" *ngIf="selectedCard">
+    <div class="info-icon">👆</div>
+    <div class="info-text">
+      <strong>Selected:</strong> {{ selectedCard.displayValue }}
+      <span class="info-hint">{{ getCardDescription(selectedCard) }}</span>
+    </div>
+  </div>
+</div>
